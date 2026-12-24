@@ -1,0 +1,78 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+Load dataset
+
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df["species"] = iris.target
+
+Remove duplicate records
+
+df = df.drop_duplicates()
+
+Separate features and target
+
+X = df.drop("species", axis=1)
+y = df["species"]
+
+Split dataset
+
+X_train, X_test, y_train, y_test = train_test_split(
+X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+print("Training data:", X_train.shape)
+print("Testing data:", X_test.shape)
+
+Train KNN model
+
+model = make_pipeline(
+StandardScaler(),
+KNeighborsClassifier(n_neighbors=5)
+)
+
+model.fit(X_train, y_train)
+
+Make predictions
+
+y_pred = model.predict(X_test)
+
+Check accuracy
+
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", round(accuracy * 100, 2), "%")
+
+Classification report
+
+print(classification_report(
+y_test, y_pred, target_names=iris.target_names
+))
+
+Confusion matrix
+
+cm = confusion_matrix(y_test, y_pred)
+print("Confusion Matrix:")
+print(cm)
+
+Display confusion matrix
+
+plt.figure(figsize=(6, 4))
+sns.heatmap(
+cm, annot=True, fmt="d", cmap="Blues",
+xticklabels=iris.target_names,
+yticklabels=iris.target_names
+)
+
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.title("Iris Flower Classification")
+plt.show()
